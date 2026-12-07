@@ -9,6 +9,7 @@ import {
   createTapLock,
   guardedClickAllowed,
   hullPickAction,
+  launchAction,
 } from "../src/game/tap-lock.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -149,6 +150,49 @@ test("a pointer tap selects a hull once; keyboard Enter still selects", () => {
   assert.equal(picks, 1, "keyboard selection still works during the guard");
 });
 
+test("Launch starts once from a pointer tap, and Enter still starts through the guard", () => {
+  let pending = false;
+  let launches = 0;
+  const apply = (source, detail, ready, allowed) => {
+    const decision = launchAction(source, detail, pending, ready, allowed);
+    pending = decision.pointerDownPending;
+    if (decision.pick) launches += 1;
+    return decision;
+  };
+
+  apply("pointerdown", 1, true, true);
+  apply("click", 1, true, true);
+  assert.equal(launches, 1, "pointerdown plus its click launch once");
+
+  launches = 0;
+  pending = false;
+  apply("pointerdown", 1, true, true);
+  apply("click", 0, true, true);
+  assert.equal(launches, 1, "a touch click reported as detail 0 does not launch again");
+
+  launches = 0;
+  pending = false;
+  apply("click", 0, true, true);
+  assert.equal(launches, 1, "keyboard Enter is a click with detail 0");
+
+  launches = 0;
+  pending = false;
+  apply("click", 1, true, true);
+  assert.equal(launches, 0, "a stray pointer click does not launch");
+
+  launches = 0;
+  pending = false;
+  apply("pointerdown", 1, true, false);
+  apply("click", 0, true, false);
+  assert.equal(launches, 0, "pointer and keyboard both wait out the hangar guard");
+
+  launches = 0;
+  pending = false;
+  apply("click", 0, false, true);
+  apply("pointerdown", 1, false, true);
+  assert.equal(launches, 0, "a button that is still loading does not launch");
+});
+
 test("How to play ignores a pointer click during the guard and still opens from the keyboard", () => {
   assert.equal(guardedClickAllowed(1, false), false);
   assert.equal(guardedClickAllowed(0, false), true);
@@ -176,9 +220,11 @@ test("pause and upgrade Hangar arm the guard, and overlay buttons act on click",
   }
 
   const launch = sliceBetween(HUD, "function LaunchButton", "type NetStatus");
-  assert.match(launch, /onPointerDown/);
+  assert.match(launch, /launchAction\(\s*"pointerdown"/);
+  assert.match(launch, /launchAction\(\s*"click"/);
   assert.match(launch, /hangarPointerAllowed\(\)/);
-  assert.doesNotMatch(launch, /onClick/);
+  assert.match(launch, /e\.detail/);
+  assert.match(launch, /e\.code !== "Space"/);
 
   const thumbs = sliceBetween(HUD, "function HangarPreview", "function HangarInfo");
   assert.match(thumbs, /hullPickAction\(\s*"pointerdown"/);

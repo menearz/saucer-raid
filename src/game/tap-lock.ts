@@ -55,6 +55,28 @@ export function guardedClickAllowed(detail: number, pointerAllowed: boolean): bo
   return detail === 0 || pointerAllowed;
 }
 
+/**
+ * A pointer tap launches on pointerdown. The click from that tap must not
+ * launch again. Keyboard Enter is a click with detail 0 and no pointerdown.
+ * Both paths wait out the post-hangar pointer guard, and a disabled button
+ * does not launch.
+ */
+export function launchAction(
+  source: HullPickSource,
+  detail: number,
+  pointerDownPending: boolean,
+  ready: boolean,
+  pointerAllowed: boolean,
+): HullPickDecision {
+  if (source === "pointerdown") {
+    if (!ready || !pointerAllowed) return { pick: false, pointerDownPending: false };
+    return { pick: true, pointerDownPending: true };
+  }
+  if (pointerDownPending) return { pick: false, pointerDownPending: false };
+  if (!ready || !pointerAllowed) return { pick: false, pointerDownPending: false };
+  return { pick: detail === 0, pointerDownPending: false };
+}
+
 export function createTapLock(
   schedule: (fn: () => void, ms: number) => void = (fn, ms) => {
     setTimeout(fn, ms);

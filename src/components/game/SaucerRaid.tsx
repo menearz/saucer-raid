@@ -30,6 +30,7 @@ import {
   guardedClickAllowed,
   hangarPointerAllowed,
   hullPickAction,
+  launchAction,
 } from "@/game/tap-lock";
 import { assetUrl } from "@/game/paths";
 import {
@@ -830,14 +831,37 @@ function LaunchButton({
   flush?: boolean;
 }) {
   const t = useT();
+  const pending = useRef(false);
+  const gen = useRef(0);
+  const start = (decision: { pick: boolean; pointerDownPending: boolean }) => {
+    pending.current = decision.pointerDownPending;
+    if (!decision.pick) return;
+    const token = ++gen.current;
+    onStart();
+    window.setTimeout(() => {
+      if (gen.current === token) pending.current = false;
+    }, 0);
+  };
   return (
     <button
       type="button"
       disabled={!ready}
       onPointerDown={(e) => {
         e.stopPropagation();
-        if (!ready || !hangarPointerAllowed()) return;
-        onStart();
+        start(
+          launchAction("pointerdown", e.detail, pending.current, ready, hangarPointerAllowed()),
+        );
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        start(launchAction("click", e.detail, pending.current, ready, hangarPointerAllowed()));
+      }}
+      onKeyDown={(e) => {
+        // Flight input preventDefaults Space, so the browser never synthesizes a click.
+        if (e.repeat || (e.code !== "Space" && e.key !== " ")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        start(launchAction("click", 0, pending.current, ready, hangarPointerAllowed()));
       }}
       className={`${flush ? "mt-0" : "mt-4"} h-12 w-full max-w-xs rounded-[20px] bg-fg px-6 font-medium text-bg transition-transform duration-150 enabled:active:scale-[0.98] disabled:opacity-50`}
     >

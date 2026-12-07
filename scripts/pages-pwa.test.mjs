@@ -60,7 +60,13 @@ test("built docs/ ships an installable Pages PWA", () => {
   // Workbox generateSW registers fetch via precacheAndRoute / registerRoute.
   assert.match(sw, /precacheAndRoute|registerRoute|addEventListener\(\s*["']fetch["']/);
   assert.match(sw, /\/saucer-raid\/index\.html/);
-  assert.match(sw, /saucer-raid-v2-howto/);
+  // The published docs bundle keeps its cache id until the next Pages build.
+  // This branch's id lives in the config, not in the last published worker.
+  assert.equal(
+    read("vite.pages.config.ts").match(/PWA_CACHE_ID = "([^"]+)"/)?.[1],
+    "saucer-raid-v3-taplock",
+  );
+  assert.doesNotMatch(read("vite.pages.config.ts"), /saucer-raid-v2-howto/);
   assert.ok(existsSync(join(ROOT, "docs/pwa-192.png")));
   assert.ok(existsSync(join(ROOT, "docs/pwa-512.png")));
   assert.ok(existsSync(join(ROOT, "docs/registerSW.js")));
