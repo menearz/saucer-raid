@@ -25,6 +25,12 @@ import { HowToPlaySession, HOW_TO_PLAY_SECTIONS, trapTab } from "@/game/how-to-p
 import { Input } from "@/game/input";
 import type { GameHandle } from "@/game/loop";
 import { useHud } from "@/game/store";
+import {
+  armHangarEntryGuard,
+  guardedClickAllowed,
+  hangarPointerAllowed,
+  hullPickAction,
+} from "@/game/tap-lock";
 import { assetUrl } from "@/game/paths";
 import {
   UPGRADES,
@@ -221,7 +227,10 @@ export function SaucerRaid() {
   };
 
   // flushHud republishes world.state.phase, so a store-only write snaps back to the bay.
+  // Arm before the swap: the click that got us here is already dispatched, and
+  // the next hit-test (a trailing click or a quick second tap) lands on the hangar.
   const toTitle = () => {
+    armHangarEntryGuard();
     inputRef.current.reset();
     const handle = handleRef.current;
     if (handle) {
@@ -466,6 +475,7 @@ function HowToPlayButton({
       type="button"
       onClick={(e) => {
         e.stopPropagation();
+        if (!guardedClickAllowed(e.detail, hangarPointerAllowed())) return;
         onOpen(e.currentTarget);
       }}
       className={`h-11 w-full max-w-xs rounded-[20px] border border-fg/30 bg-surface text-sm font-medium text-fg ${className ?? "mt-3"}`}
@@ -606,6 +616,8 @@ function HangarPreview() {
   const craftId = useHud((s) => s.craftId);
   const craft = selectedCraft(craftId);
   const swipeX = useRef<number | null>(null);
+  const hullPointerPending = useRef(false);
+  const hullPickGen = useRef(0);
   const src = assetUrl(`/game/${craft.portrait}.png`);
   const t = useT();
   return (
@@ -634,6 +646,7 @@ function HangarPreview() {
           aria-label={t("prevCraft")}
           onPointerDown={(e) => {
             e.stopPropagation();
+            if (!hangarPointerAllowed()) return;
             pickCraft(cycleCraftId(craftId, -1));
           }}
           className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-surface/80 text-fg landscape:size-10"
@@ -655,6 +668,7 @@ function HangarPreview() {
           aria-label={t("nextCraft")}
           onPointerDown={(e) => {
             e.stopPropagation();
+            if (!hangarPointerAllowed()) return;
             pickCraft(cycleCraftId(craftId, 1));
           }}
           className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-surface/80 text-fg landscape:size-10"
@@ -673,11 +687,43 @@ function HangarPreview() {
               aria-pressed={on}
               onPointerDown={(e) => {
                 e.stopPropagation();
+                const decision = hullPickAction(
+                  "pointerdown",
+                  e.detail,
+                  hullPointerPending.current,
+                  hangarPointerAllowed(),
+                );
+                hullPointerPending.current = decision.pointerDownPending;
+                if (!decision.pick) return;
+                const token = ++hullPickGen.current;
                 pickCraft(c.id);
+                window.setTimeout(() => {
+                  if (hullPickGen.current === token) hullPointerPending.current = false;
+                }, 0);
               }}
               onClick={(e) => {
                 e.stopPropagation();
+                const decision = hullPickAction(
+                  "click",
+                  e.detail,
+                  hullPointerPending.current,
+                  hangarPointerAllowed(),
+                );
+                hullPointerPending.current = decision.pointerDownPending;
+                if (decision.pick) pickCraft(c.id);
+              }}
+              onKeyDown={(e) => {
+                // Flight input preventDefaults Space, so the browser never
+                // synthesizes a click. Enter still arrives as a click.
+                if (e.repeat || (e.code !== "Space" && e.key !== " ")) return;
+                e.preventDefault();
+                e.stopPropagation();
+                const token = ++hullPickGen.current;
+                hullPointerPending.current = true;
                 pickCraft(c.id);
+                window.setTimeout(() => {
+                  if (hullPickGen.current === token) hullPointerPending.current = false;
+                }, 0);
               }}
               className={`grid size-10 place-items-center overflow-hidden rounded-lg border bg-surface/80 p-0.5 landscape:size-14 ${
                 on ? "border-accent bg-accent/15" : "border-border"
@@ -790,7 +836,8 @@ function LaunchButton({
       disabled={!ready}
       onPointerDown={(e) => {
         e.stopPropagation();
-        if (ready) onStart();
+        if (!ready || !hangarPointerAllowed()) return;
+        onStart();
       }}
       className={`${flush ? "mt-0" : "mt-4"} h-12 w-full max-w-xs rounded-[20px] bg-fg px-6 font-medium text-bg transition-transform duration-150 enabled:active:scale-[0.98] disabled:opacity-50`}
     >
@@ -2005,6 +2052,7 @@ function Overlay({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Click, not pointerdown: the tap finishes on this card before a screen swap.
 function Primary({
   children,
   onClick,
@@ -2017,7 +2065,7 @@ function Primary({
   return (
     <button
       type="button"
-      onPointerDown={(e) => {
+      onClick={(e) => {
         e.stopPropagation();
         onClick();
       }}
@@ -2063,7 +2111,7 @@ function Ghost({ children, onClick }: { children: React.ReactNode; onClick: () =
   return (
     <button
       type="button"
-      onPointerDown={(e) => {
+      onClick={(e) => {
         e.stopPropagation();
         onClick();
       }}

@@ -20,7 +20,7 @@ test("Pages config wires vite-plugin-pwa on the github.io base", () => {
   assert.match(pages, /pwa:\s*true/);
   assert.match(pages, /start_url:\s*PAGES_BASE/);
   assert.match(pages, /scope:\s*PAGES_BASE/);
-  assert.match(pages, /PWA_CACHE_ID = "saucer-raid-v2-howto"/);
+  assert.match(pages, /PWA_CACHE_ID = "saucer-raid-v3-taplock"/);
   assert.match(pages, /cacheId:\s*PWA_CACHE_ID/);
   assert.match(pages, /cleanupOutdatedCaches:\s*true/);
 });
