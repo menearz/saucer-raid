@@ -11,7 +11,7 @@ const PAGES_BASE = "/saucer-raid/";
  * The previous ship used Workbox's default cache (`workbox-precache-v2`, no cacheId).
  * Bump this string to drop that cache so returning players pick up the new build.
  */
-export const PWA_CACHE_ID = "saucer-raid-v2-howto";
+export const PWA_CACHE_ID = "saucer-raid-v3-taplock";
 
 /**
  * Shared no-account SPA used by GitHub Pages and the Capacitor wrap.
