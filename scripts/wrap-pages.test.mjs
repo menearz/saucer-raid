@@ -38,8 +38,8 @@ test("native wrap projects exist with the store package id", () => {
   const plist = read("ios/App/App/Info.plist");
   assert.match(gradle, /namespace = "com\.saucerraid\.alienattacksaucer"/);
   assert.match(gradle, /applicationId "com\.saucerraid\.alienattacksaucer"/);
-  assert.match(gradle, /versionCode 3/);
-  assert.match(gradle, /versionName "1\.2\.0"/);
+  assert.match(gradle, /versionCode 10/);
+  assert.match(gradle, /versionName "1\.2\.7"/);
   assert.match(strings, /<string name="app_name">Alien Attack Saucer<\/string>/);
   assert.match(strings, /<string name="package_name">com\.saucerraid\.alienattacksaucer<\/string>/);
   assert.match(
