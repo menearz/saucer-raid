@@ -1,6 +1,6 @@
 # Saucer Raid — store wrap
 
-The **website stays on GitHub Pages**. The **store wrap is this extra build**. Android Closed Alpha is already **Available** on Play. The next uploadable code is **versionCode 3** / **versionName 1.2.0**. Production stays off. iOS still waits on an Apple Developer account (**$99**). Do not upload from this PR.
+The **website stays on GitHub Pages**. The **store wrap is this extra build**. Android Closed Alpha is **Available** on Play at **1.2.6** / **versionCode 9**. The next uploadable code is **versionCode 10** / **versionName 1.2.7** (see `android/VERSIONS.md`). Production stays off. iOS still waits on an Apple Developer account (**$99**). Do not upload from this PR.
 
 ## Two builds, same game
 
@@ -19,7 +19,7 @@ Game sim, physics, and art are not changed. Leftover better-auth / pglite / logi
 ## App identity
 
 - **Name:** Alien Attack Saucer
-- **Android / Play package:** `com.saucerraid.alienattacksaucer` (Closed Alpha already Available at 1.1.0 / versionCode 2; next upload is versionCode **3** / versionName **1.2.0**; production stays off)
+- **Android / Play package:** `com.saucerraid.alienattacksaucer` (Closed Alpha Available at 1.2.6 / versionCode 9; next upload is versionCode **10** / versionName **1.2.7**; production stays off)
 - **iOS bundle id (parked):** `com.menearz.saucerraid`
 
 ## Icon slot (Spectre)
@@ -70,7 +70,7 @@ You do **not** need a Mac.
 3. First open: let Gradle sync. Accept any SDK / build-tools prompts.
 4. Run on an emulator or a USB phone to play-test.
 5. For Play: **Build → Generate Signed App Bundle / APK → Android App Bundle**.
-6. Upload the `.aab` in [Play Console](https://play.google.com/console) as the next Closed Alpha. Production stays off. Package id must stay `com.saucerraid.alienattacksaucer`. The next uploadable code is versionCode **3** / versionName **1.2.0**.
+6. Upload the `.aab` in [Play Console](https://play.google.com/console) as the next Closed Alpha. Production stays off. Package id must stay `com.saucerraid.alienattacksaucer`. The next uploadable code is versionCode **10** / versionName **1.2.7** (`android/VERSIONS.md`).
 
 Signing keys stay on Chief’s machine. This repo does not ship a keystore.
 
